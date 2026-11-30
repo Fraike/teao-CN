@@ -54,7 +54,9 @@ export async function GET() {
 
   for (const category of catalog) {
     const guide = getCategoryGuide(category.id);
-    lines.push("", `### ${category.label}`, guide.intro, "");
+    lines.push("", `### ${category.label}`, guide.intro, "", "选型确认：");
+    for (const item of guide.selection) lines.push(`- ${item}`);
+    lines.push("");
     const products = category.pages.flatMap(page => page.products);
     for (const product of products) {
       const power = product.torque

@@ -70,6 +70,7 @@ export function CategoryPage({ category, page, categories }: { category: Catalog
     "@id": `${pageUrl}#webpage`,
     name: `${category.label}产品与选型`,
     description: guide.intro,
+    text: [guide.intro, "选型确认：", ...guide.selection].join("\n"),
     url: pageUrl,
     inLanguage: "zh-CN",
     dateModified: category.updatedAt?.toISOString(),
@@ -103,57 +104,6 @@ export function CategoryPage({ category, page, categories }: { category: Catalog
       <JsonLd data={jsonLd} />
       <ListingHero title={category.label} description={category.description} crumb={category.label} />
       <ListingTabs active={category.path} categories={categories} />
-      <section className={`${container} py-10 lg:py-12`}>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <div>
-            <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">这类阻尼器怎么选</h2>
-            <p className="mt-4 text-body leading-8 text-ink-soft">{guide.intro}</p>
-          </div>
-          <div className="rounded-2xl border border-line bg-white p-5">
-            <h3 className="text-caption font-semibold uppercase tracking-[0.12em] text-brand-700">选型确认清单</h3>
-            <ul className="mt-4 space-y-3">
-              {guide.selection.map(item => (
-                <li key={item} className="flex items-start gap-2.5 text-body leading-relaxed text-ink-soft">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {comparison.length > 1 && (
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-white">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <caption className="border-b border-line px-5 py-4 text-left text-caption font-semibold text-ink">
-                代表型号对比（按型号排序，前 {comparison.length} 款）
-              </caption>
-              <thead className="border-b border-brand-500/20 bg-brand-50 text-brand-700">
-                <tr>
-                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">型号</th>
-                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">扭矩 / 操作力</th>
-                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">典型应用</th>
-                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">规格摘要</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map(product => (
-                  <tr key={product.path} className="border-t border-line-soft">
-                    <th scope="row" className="px-5 py-3 text-left font-semibold">
-                      <Link href={product.path} className="text-brand-700 hover:underline">{product.model}</Link>
-                    </th>
-                    <td className="px-5 py-3 text-ink-soft">
-                      {product.torque ? formatRange(product.torque) : product.force ? formatRange(product.force) : "可定制"}
-                    </td>
-                    <td className="px-5 py-3 text-muted">{product.applications?.slice(0, 3).join("、") || "按应用评估"}</td>
-                    <td className="px-5 py-3 text-muted">{product.specifications.slice(0, 2).join(" / ") || "见详情"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
       <section id="products" className={`${container} scroll-mt-24 pb-12 pt-8`}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -190,6 +140,40 @@ export function CategoryPage({ category, page, categories }: { category: Catalog
           </div>
         </div>
       </section>
+
+      {comparison.length > 1 && (
+        <section className={`${container} border-t border-line py-12`}>
+          <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">代表型号对比</h2>
+          <p className="mt-2 text-body text-muted">按型号排序，列出前 {comparison.length} 款的扭矩/操作力、典型应用与规格摘要，便于快速定位候选型号。</p>
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-line bg-white">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="border-b border-brand-500/20 bg-brand-50 text-brand-700">
+                <tr>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">型号</th>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">扭矩 / 操作力</th>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">典型应用</th>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">规格摘要</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map(product => (
+                  <tr key={product.path} className="border-t border-line-soft">
+                    <th scope="row" className="px-5 py-3 text-left font-semibold">
+                      <Link href={product.path} className="text-brand-700 hover:underline">{product.model}</Link>
+                    </th>
+                    <td className="px-5 py-3 text-ink-soft">
+                      {product.torque ? formatRange(product.torque) : product.force ? formatRange(product.force) : "可定制"}
+                    </td>
+                    <td className="px-5 py-3 text-muted">{product.applications?.slice(0, 3).join("、") || "按应用评估"}</td>
+                    <td className="px-5 py-3 text-muted">{product.specifications.slice(0, 2).join(" / ") || "见详情"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <InquiryCTA />
     </>
   );

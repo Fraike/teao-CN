@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HeroSection } from "@/components/home/hero-section";
 import { StatsBar } from "@/components/home/stats-bar";
-import { CompanyFacts } from "@/components/home/company-facts";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProductGrid } from "@/components/home/product-grid";
 import { ApplicationSection } from "@/components/home/application-section";
@@ -62,7 +61,6 @@ export default function Home() {
       ].filter(Boolean)} />
       <HeroSection />
       <StatsBar />
-      <CompanyFacts />
       <Suspense fallback={<div className="py-20 text-center text-muted">加载中...</div>}>
         <ProductGrid />
       </Suspense>
