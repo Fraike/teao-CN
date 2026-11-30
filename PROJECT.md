@@ -10,7 +10,7 @@
 - 服务器：`8.163.39.156`，PM2 `teao-cn` + Nginx 80/443
 - 数据库：`/opt/teao-cn/data/teao-cn.db`（SQLite）
 - 商品/分类/新闻/管理员/询盘：77 / 5 / 41 / 1 / 1（旧线索）
-- 线上 sitemap：141 条；本地 AI 优化后 143 条（新增 `/glossary/`、`/selection-guide/`，待部署）
+- 线上 sitemap：143 条（含 `/glossary/`、`/selection-guide/`）
 
 已完成的重点：
 
@@ -20,7 +20,7 @@
 - 百度主动推送、企业微信询盘通知
 - 专利荣誉墙、隐私政策、服务条款
 - 百度/Google/Bing 验证与 sitemap 提交
-- AI 搜索优化（本地完成，待部署）：公司事实源、统一 JSON-LD、商品/分类/新闻模板、术语表、选型指南、llms.txt 升级、AI 审计脚本
+- AI 搜索优化已上线：公司事实源、统一 JSON-LD、商品/分类/新闻模板、术语表、选型指南、llms.txt 升级、AI 审计脚本
 
 ## 架构原则
 
@@ -77,9 +77,9 @@
 
 **P1 SEO 与 AI 搜索**
 
-- ✅ 本地完成：公司事实源、Organization/WebSite @id、Product/NewsArticle/FAQ/Breadcrumb/Patent/HowTo/DefinedTermSet
-- ✅ 本地完成：商品概述/核心事实/FAQ、分类导购/对比/FAQ、新闻作者与更新时间
-- ✅ 本地完成：`/glossary/` 术语表、`/selection-guide/` 选型指南、llms.txt 升级、AI 审计脚本
+- ✅ 已上线：公司事实源、Organization/WebSite @id、Product/NewsArticle/FAQ/Breadcrumb/Patent/HowTo/DefinedTermSet
+- ✅ 已上线：商品概述/核心事实/FAQ、分类导购/对比/FAQ、新闻作者与更新时间
+- ✅ 已上线：`/glossary/` 术语表、`/selection-guide/` 选型指南、llms.txt 升级、AI 审计脚本
 - [ ] 剩余 57 商品、31 新闻的正文人工复核
 - [ ] 百度/GSC/Bing 索引量跟踪、AI 引用人工测试
 - [ ] 变体商品重复内容检查

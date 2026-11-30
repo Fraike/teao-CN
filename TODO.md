@@ -30,7 +30,7 @@
 - [x] 百度主动推送 `/terms/`、`/privacy/`（success=2）
 - [ ] Google Search Console / Bing Webmaster 手动重新提交 sitemap
 
-## ✅ 2026-11-30 AI 搜索优化（本地完成，待部署）
+## ✅ 2026-11-30 AI 搜索优化已上线
 
 - [x] 公司事实源 `src/content/live-site/company.ts`；统一 Organization/WebSite `@id`、sameAs、认证、knowsAbout
 - [x] 商品：概述/核心事实/选型要点/6–8 条 FAQ；暴露 description/features/applications/tags/SEO 字段
@@ -41,7 +41,8 @@
 - [x] robots 扩展 AI UA；sitemap 143；llms.txt 公司事实/参数/FAQ/新闻摘要
 - [x] 商品/新闻后台 AI/SEO 检查面板；`seo:ai-audit`、`seo:crawlers`
 - [x] 本地 `tsc` / lint / 72 tests / build / AI 审计全部通过
-- [ ] 部署到线上（需用户确认）；部署后跑线上审计、提交 sitemap、百度推送
+- [x] 已部署线上；线上 AI 审计全部通过；百度主动推送 2 个新页面
+- [x] Google/Bing sitemap 已提交过，后续会回抓；新页面可在后台请求编入索引
 - [ ] 剩余 57 商品、31 新闻人工复核
 
 ## 🟡 P1：安全与运维

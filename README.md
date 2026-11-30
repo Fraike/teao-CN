@@ -35,7 +35,7 @@
 **SEO / AI 搜索**
 
 - 旧商品/分类 URL 301/308 保留，老 sitemap 51 条 0 个 404
-- 线上 sitemap 141 条；本地新增 AI 页面后 143 条（待部署）
+- 线上 sitemap 143 条（含 `/glossary/`、`/selection-guide/`）
 - `/products/` 已开放收录；robots 允许百度/AI 搜索爬虫
 - 公司事实源 + 统一 Organization/WebSite JSON-LD；Breadcrumb/FAQ/Product/NewsArticle/Patent/HowTo/DefinedTermSet
 - 商品概述/核心事实/选型要点/6–8 条 FAQ；分类导购/对比/FAQ；新闻作者与更新时间
