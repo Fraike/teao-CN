@@ -1,4 +1,3 @@
-import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -7,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import { validateNewsPayload, type NewsPayload } from "@/lib/news-admin";
 import { scheduleBaiduPush } from "@/lib/baidu-push";
+import { revalidateCatalog } from "@/lib/content-revalidate";
 
 
 export async function POST(request: Request) {
@@ -44,11 +44,7 @@ export async function POST(request: Request) {
     })
     .returning({ id: news.id });
 
-  revalidatePath("/news");
-  revalidatePath(`/news/${slug}.html`);
-  revalidatePath("/");
-  revalidatePath("/sitemap/");
-  revalidatePath("/sitemap.xml");
+  revalidateCatalog(["/news", `/news/${slug}.html`]);
 
   if (payload.isPublished) scheduleBaiduPush([`/news/${slug}.html`], "push");
   return NextResponse.json({ success: true, id: created.id }, { status: 201 });

@@ -5,7 +5,7 @@ import { LIVE_ORIGIN } from "@/lib/live-site";
 import { getPublishedNews } from "@/lib/news-store";
 import { container } from "@/components/live-site/container";
 import { PageHero } from "@/components/ui/page-hero";
-import { pageOpenGraph } from "@/lib/metadata";
+import { INDEXABLE_ROBOTS, pageOpenGraph } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: { absolute: "网站地图 | 特澳 TEAO" },
   description: "特澳 TEAO 全站导航:产品分类与型号、应用领域、质量控制、新闻、常见问题与联系方式。",
   alternates: { canonical: LIVE_ORIGIN + "/sitemap/" },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
   openGraph: pageOpenGraph({
     title: "网站地图 | 特澳 TEAO",
     description: "按栏目浏览特澳官网的全部页面。",
@@ -27,6 +27,8 @@ const mainLinks = [
   { label: "应用案例", href: "/applications/" },
   { label: "质量控制", href: "/quality-control/" },
   { label: "常见问题", href: "/faq/" },
+  { label: "选型指南", href: "/selection-guide/" },
+  { label: "术语表", href: "/glossary/" },
   { label: "扭矩换算", href: "/convert/" },
   { label: "新闻", href: "/news/" },
   { label: "关于我们", href: "/about-us/" },

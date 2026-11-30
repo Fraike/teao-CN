@@ -4,6 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionHead } from "@/components/ui/section-head";
 import { Reveal } from "@/components/ui/reveal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 import { container } from "./container";
 import { automotiveInteriorMap, automotiveExteriorMap } from "@/content/live-site/applications";
 
@@ -31,17 +33,21 @@ const zoneEntries = [
   },
 ];
 
+const PAGE_URL = "https://www.chinateao.com/applications/automotive-interior/";
 const automotiveOverviewJsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
+  "@id": `${PAGE_URL}#webpage`,
   name: "汽车内外饰阻尼器应用",
   description: "汽车内饰与外饰阻尼器应用:中控扶手箱盖、手套箱、内门把手、顶棚拉手、眼镜盒、遮阳板、外门把手与充电口盖。",
-  url: "https://www.chinateao.com/applications/automotive-interior/",
+  url: PAGE_URL,
+  inLanguage: "zh-CN",
+  breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
   mainEntity: {
     "@type": "ItemList",
     itemListElement: zoneEntries.map((entry, i) => ({
       "@type": "ListItem", position: i + 1,
-      item: { "@type": "Thing", name: entry.title, url: "https://www.chinateao.com" + entry.href },
+      item: { "@type": "WebPage", name: entry.title, url: "https://www.chinateao.com" + entry.href },
     })),
   },
 };
@@ -49,7 +55,14 @@ const automotiveOverviewJsonLd = {
 export default function AutomotiveOverviewPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(automotiveOverviewJsonLd) }} />
+      <JsonLd data={[
+        automotiveOverviewJsonLd,
+        breadcrumbSchema(PAGE_URL, [
+          { name: "首页", url: "/" },
+          { name: "应用案例", url: "/applications/" },
+          { name: "汽车内外饰", url: "/applications/automotive-interior/" },
+        ]),
+      ]} />
       <PageHero
         eyebrow="汽车内外饰"
         title="车内车外,静音顺滑"

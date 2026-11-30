@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HeroSection } from "@/components/home/hero-section";
 import { StatsBar } from "@/components/home/stats-bar";
+import { CompanyFacts } from "@/components/home/company-facts";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ProductGrid } from "@/components/home/product-grid";
 import { ApplicationSection } from "@/components/home/application-section";
 import { CapabilitySection } from "@/components/home/capability-section";
@@ -9,7 +11,30 @@ import { QualitySection } from "@/components/home/quality-section";
 import { PartnerSection } from "@/components/home/partner-section";
 import { NewsStrip } from "@/components/home/news-strip";
 import { CTASection } from "@/components/home/cta-section";
-import { contact } from "@/content/live-site/contact";
+import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
+
+const HOME_FAQ = [
+  {
+    question: "特澳主要生产什么？",
+    answer:
+      "特澳生产齿轮阻尼器、圆筒/轴向阻尼器、手套箱阻尼器、锁扣与配套零部件，支持按扭矩、方向、行程和安装结构定制。",
+  },
+  {
+    question: "可以按图纸或样品定制吗？",
+    answer:
+      "可以。提供目标扭矩/操作力、安装空间、运动方向、工作温度和寿命要求，工程团队会评估标准平台、改型或新开发方案。",
+  },
+  {
+    question: "样品和量产交期多久？",
+    answer:
+      "标准平台样品一般约 2–3 周；约 5000 件的批量订单通常约 9 天，需新开模的项目另加模具制造与验证时间，具体以图纸和排产确认。",
+  },
+  {
+    question: "有哪些质量认证？",
+    answer:
+      "公司按 IATF 16949 与 ISO 14001 体系运行，量产执行 100% 扭矩检测与 100% 外观检测，可按项目要求提供 PPAP、CoC 与检测报告。",
+  },
+];
 
 export const metadata: Metadata = {
   title: { absolute: "特澳 TEAO — 阻尼器与锁扣机构定制厂家" },
@@ -28,49 +53,16 @@ export const metadata: Metadata = {
   },
 };
 
-const homeJsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "东莞市特澳电子科技有限公司",
-    alternateName: "特澳 TEAO",
-    url: "https://www.chinateao.com/",
-    logo: "https://www.chinateao.com/images/logo-color.webp",
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "CN",
-      addressRegion: "广东省",
-      addressLocality: "东莞市",
-      streetAddress: "黄江镇黄江北三街2号",
-    },
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        contactType: "sales",
-        name: contact.primaryName,
-        telephone: contact.primaryMobile,
-        email: contact.email,
-        areaServed: "CN",
-        availableLanguage: ["zh-CN"],
-      },
-    ],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "特澳 TEAO",
-    url: "https://www.chinateao.com/",
-    inLanguage: "zh-CN",
-  },
-];
-
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd[0]) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd[1]) }} />
+      <JsonLd data={[
+        faqSchema("https://www.chinateao.com/", HOME_FAQ),
+        breadcrumbSchema("https://www.chinateao.com/", [{ name: "首页", url: "/" }]),
+      ].filter(Boolean)} />
       <HeroSection />
       <StatsBar />
+      <CompanyFacts />
       <Suspense fallback={<div className="py-20 text-center text-muted">加载中...</div>}>
         <ProductGrid />
       </Suspense>
@@ -79,6 +71,22 @@ export default function Home() {
       <QualitySection />
       <PartnerSection />
       <NewsStrip />
+      <section className="border-t border-line bg-surface">
+        <div className="mx-auto max-w-4xl px-5 py-12 lg:px-8">
+          <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">常见问题</h2>
+          <div className="mt-5 divide-y divide-line-soft rounded-2xl border border-line bg-white">
+            {HOME_FAQ.map(item => (
+              <details key={item.question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-body font-semibold text-ink">
+                  {item.question}
+                  <span className="shrink-0 text-brand-700 transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="px-5 pb-5 text-body leading-7 text-muted">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
       <CTASection />
     </>
   );

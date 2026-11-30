@@ -266,5 +266,12 @@ export function validateProductCreate(patch: ProductPatch): string | null {
   for (const field of ["slug", "path", "model", "name", "category", "summary", "image"]) {
     if (!patch[field]) return `请填写${labels[field] ?? field}`;
   }
+  const summaryLength = Array.from(String(patch.summary ?? "")).length;
+  if (summaryLength < 8) return "摘要请至少填写 8 个字，说明用途或关键参数";
+  if (summaryLength > 120) return "摘要请控制在 120 字以内";
+  if (patch.seoTitle && Array.from(String(patch.seoTitle)).length > 30) return "SEO 标题请控制在 30 字以内";
+  if (patch.seoDescription && Array.from(String(patch.seoDescription)).length > 80) {
+    return "SEO 描述请控制在 80 字以内";
+  }
   return null;
 }

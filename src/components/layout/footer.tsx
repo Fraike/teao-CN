@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { CategoryPublic } from "@/lib/catalog-store";
 import { liveHref } from "@/lib/live-site";
+import { contact, telHref } from "@/content/live-site/contact";
 
 const ALIBABA_INTL_URL = "https://teaodamper.en.alibaba.com/index.html?spm=a2700.shop_cp.88.3.3c3166e8H8zAXQ&biz=cpscoupon&promotionCode=AB13&xp=Sez8PLFEziUprGY6uJO4hsylJyekhw1tgalUJqPIWm-9p6hqavyvjfsrDlaz_bsiJtkaDeNmMLiMcXQmA9rO6V5Rk_6DeFDDqFgCrDIvzKosMbeanHAIqwcTEART57S-&cps_sk=jnsdjomm&bm=cps&src=saf&pid=accio";
 const ALIBABA_CN_URL = "https://chinateao1688.1688.com/?spm=a261y.7663282.shopNavigation.2.165364a2Mi71w9&offerId=1009140776330&td_page_id=PC-UNLOGIN-DEFAULT-2026";
@@ -20,6 +21,8 @@ const staticFooterLinks = [
     title: "支持",
     links: [
       { label: "常见问题", href: "/faq/" },
+      { label: "选型指南", href: "/selection-guide/" },
+      { label: "术语表", href: "/glossary/" },
       { label: "扭矩换算", href: "/convert/" },
       { label: "联系我们", href: "/contacts/" },
       { label: "隐私政策", href: "/privacy/" },
@@ -46,6 +49,14 @@ export default function Footer({ categories }: { categories: CategoryPublic[] })
             <p className="mt-4 max-w-sm text-body leading-7 text-muted">
               东莞市特澳电子科技有限公司，专注阻尼器与锁扣机构研发制造。
             </p>
+            <address className="mt-3 space-y-1 text-caption not-italic leading-6 text-muted">
+              <p>
+                <a href={telHref(contact.primaryMobile)} className="transition-colors hover:text-brand-700">{contact.primaryMobile}</a>
+                <span className="mx-1.5 text-line">·</span>
+                <a href={`mailto:${contact.email}`} className="transition-colors hover:text-brand-700">{contact.email}</a>
+              </p>
+              <p>{contact.address}</p>
+            </address>
 
             <div className="mt-5">
               <p className="text-micro font-medium uppercase tracking-[0.14em] text-muted-light">关注我们</p>

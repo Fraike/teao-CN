@@ -12,7 +12,11 @@ export interface PublicNews {
   summary: string;
   cover: string;
   publishedAt: string;
+  updatedAt: string;
   content: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  keywords: string | null;
 }
 
 type Block =
@@ -50,7 +54,11 @@ const fallback: PublicNews[] = (generated as { id: number; slug: string; categor
     summary: article.summary,
     cover: article.cover,
     publishedAt: article.publishedAt,
+    updatedAt: article.publishedAt,
     content: blocksToHtml(article.blocks),
+    seoTitle: null,
+    seoDescription: null,
+    keywords: null,
   })
 );
 
@@ -64,7 +72,11 @@ function toPublic(row: typeof news.$inferSelect): PublicNews {
     summary: row.summary,
     cover: row.cover,
     publishedAt: row.publishedAt,
+    updatedAt: row.updatedAt?.toISOString() ?? row.publishedAt,
     content: row.content,
+    seoTitle: row.seoTitle ?? null,
+    seoDescription: row.seoDescription ?? null,
+    keywords: row.keywords ?? null,
   };
 }
 

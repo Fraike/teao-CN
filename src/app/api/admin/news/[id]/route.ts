@@ -1,4 +1,3 @@
-import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
@@ -7,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import { validateNewsPayload, type NewsPayload } from "@/lib/news-admin";
 import { scheduleBaiduPush } from "@/lib/baidu-push";
+import { revalidateCatalog } from "@/lib/content-revalidate";
 
 async function guard() {
   return (await getSession()) ? null : NextResponse.json({ error: "未登录" }, { status: 401 });
@@ -55,11 +55,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     })
     .where(eq(news.id, newsId));
 
-  revalidatePath("/news");
-  revalidatePath(`/news/${slug}.html`);
-  revalidatePath("/");
-  revalidatePath("/sitemap/");
-  revalidatePath("/sitemap.xml");
+  revalidateCatalog(["/news", `/news/${slug}.html`]);
 
   const nowPublished = Boolean(payload.isPublished);
   if (existing && existing.slug !== slug && existing.isPublished) {
@@ -86,10 +82,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     .limit(1);
   await db.delete(news).where(eq(news.id, Number(id)));
 
-  revalidatePath("/news");
-  revalidatePath("/");
-  revalidatePath("/sitemap/");
-  revalidatePath("/sitemap.xml");
+  revalidateCatalog(["/news"]);
 
   if (existing) scheduleBaiduPush([`/news/${existing.slug}.html`], "delete");
 

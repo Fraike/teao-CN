@@ -30,18 +30,33 @@
 - [x] 百度主动推送 `/terms/`、`/privacy/`（success=2）
 - [ ] Google Search Console / Bing Webmaster 手动重新提交 sitemap
 
+## ✅ 2026-11-30 AI 搜索优化（本地完成，待部署）
+
+- [x] 公司事实源 `src/content/live-site/company.ts`；统一 Organization/WebSite `@id`、sameAs、认证、knowsAbout
+- [x] 商品：概述/核心事实/选型要点/6–8 条 FAQ；暴露 description/features/applications/tags/SEO 字段
+- [x] 分类：导购结论/选型清单/代表型号对比/FAQ；产品中心全部型号索引
+- [x] 新闻：SEO 字段、作者、updatedAt/dateModified、Breadcrumb、文中型号关联、全部文章索引
+- [x] 关于：专利文字清单 + Patent JSON-LD；质量页 FAQ；应用页扩展；换算页静态对照表
+- [x] 新增 `/glossary/` 术语表、`/selection-guide/` 选型指南
+- [x] robots 扩展 AI UA；sitemap 143；llms.txt 公司事实/参数/FAQ/新闻摘要
+- [x] 商品/新闻后台 AI/SEO 检查面板；`seo:ai-audit`、`seo:crawlers`
+- [x] 本地 `tsc` / lint / 72 tests / build / AI 审计全部通过
+- [ ] 部署到线上（需用户确认）；部署后跑线上审计、提交 sitemap、百度推送
+- [ ] 剩余 57 商品、31 新闻人工复核
+
 ## 🟡 P1：安全与运维
 
 - [ ] 管理员密码轮换；增加角色/操作审计/服务端验证码/CSRF 加固
 - [ ] 老站、老备案保留 2–4 周后清理
 
-## 🟡 P1：SEO 与内容
+## 🟡 P1：SEO 与 AI 搜索
 
-- [ ] 百度/GSC/Bing 索引量跟踪
+- [x] 公司事实源、统一 JSON-LD、商品/分类/新闻模板、术语表/选型指南、llms.txt、AI 审计（本地）
+- [ ] 百度/GSC/Bing 索引量跟踪、AI 引用人工测试
 - [ ] 变体商品重复内容检查（RD-V088、RD-10 家族）
 - [ ] 百度主动推送配额监控，批量补推小步跑
 - [ ] 增加百度统计或其他访问分析
-- [ ] 静态页 sitemap `lastModified` 改为动态/可维护
+- [ ] 剩余 57 商品、31 新闻内容复核
 
 ## 🟢 P2：性能与体验
 

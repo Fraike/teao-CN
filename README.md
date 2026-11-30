@@ -15,6 +15,7 @@
 - 新闻、联系我们、全局搜索
 - sitemap、llms.txt、结构化数据、百度/Google/Bing 验证
 - 隐私政策 `/privacy/`、服务条款 `/terms/`
+- 术语表 `/glossary/`、选型指南 `/selection-guide/`
 
 **后台**
 
@@ -31,11 +32,14 @@
 - 77 商品 / 5 分类 / 41 新闻 / 1 管理员
 - 询盘入库；企业微信 webhook 即时通知
 
-**SEO**
+**SEO / AI 搜索**
 
 - 旧商品/分类 URL 301/308 保留，老 sitemap 51 条 0 个 404
-- 线上 sitemap 141 条（含 `/terms/`、`/privacy/`）
+- 线上 sitemap 141 条；本地新增 AI 页面后 143 条（待部署）
 - `/products/` 已开放收录；robots 允许百度/AI 搜索爬虫
+- 公司事实源 + 统一 Organization/WebSite JSON-LD；Breadcrumb/FAQ/Product/NewsArticle/Patent/HowTo/DefinedTermSet
+- 商品概述/核心事实/选型要点/6–8 条 FAQ；分类导购/对比/FAQ；新闻作者与更新时间
+- `/glossary/` 术语表、`/selection-guide/` 选型指南；llms.txt 提供公司事实、产品参数、FAQ、新闻摘要
 - 百度主动推送：发布/下架时触发
 
 **运维**
@@ -75,6 +79,8 @@ npm run dev
 |---|---|
 | `npm test` | 单元测试 |
 | `npm run seo:audit` | 对比老站 sitemap 与当前站点响应 |
+| `npm run seo:ai-audit -- --base=http://localhost:3000` | 检查 title/description/canonical/H1/JSON-LD/FAQ/llms/robots |
+| `npm run seo:crawlers -- --log=/var/log/nginx/access.log` | 统计 AI 爬虫请求 |
 | `npm run seo:baidu-push -- --limit=5` | 百度主动推送批量补推（dry-run；加 `--apply` 提交） |
 | `npm run db:verify:products` | 校验商品/分类/图片 |
 | `npm run db:migrate:inquiries` | 创建询盘表 |
@@ -87,6 +93,7 @@ npm run dev
 - [部署与服务器](docs/deployment/server-access.md)
 - [备份、证书与监控](docs/deployment/backups-and-monitoring.md)
 - [SEO 切换清单](docs/seo-cutover.md)
+- [AI 搜索优化守则](docs/ai-search.md)
 - [百度主动推送](docs/deployment/baidu-push.md)
 - [合规说明](docs/compliance.md)
 - [专利清单](docs/patent-inventory.md)

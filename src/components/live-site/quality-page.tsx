@@ -6,29 +6,53 @@ import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { liveHref } from "@/lib/live-site";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema, faqSchema, webPageSchema } from "@/lib/seo/schema";
 import { container } from "./catalog";
 import { inspectionCards, engineeringCapabilities, labGroups, iatfNote } from "@/content/live-site/quality";
 
 const inspectionIcons = [Gauge, Eye];
 const capabilityIcons = [Gauge, Clock, Thermometer, Target, Sliders, Waves];
 
-const qualityJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "东莞市特澳电子科技有限公司",
-  alternateName: "特澳 TEAO",
-  url: "https://www.chinateao.com/",
-  hasCredential: {
-    "@type": "EducationalOccupationalCredential",
-    name: "IATF 16949 认证",
-    credentialCategory: "质量管理体系认证",
+const PAGE_URL = "https://www.chinateao.com/quality-control/";
+const QUALITY_FAQ = [
+  {
+    question: "每件产品都做扭矩检测吗？",
+    answer: "是。量产产品执行 100% 扭矩检测与 100% 外观检测，并保留批次检测记录；具体抽样或全检方案可按项目要求确认。",
   },
-};
+  {
+    question: "提供哪些质量报告？",
+    answer: "可按项目要求提供 PPAP、CoC、尺寸报告、材质证明、扭矩检测记录、Cpk 数据与 PFMEA；具体文件清单在项目开始时确认。",
+  },
+  {
+    question: "支持 DV/PV 验证吗？",
+    answer: "支持在自有实验室开展寿命、高低温、振动与耐化学等验证，并按阶段提供测试报告；验证条件以项目要求为准。",
+  },
+  {
+    question: "如何保证批次可追溯？",
+    answer: "原材料与成品按批次号管理，关键检测记录与批次关联；可在项目协议中约定追溯范围和记录保存方式。",
+  },
+];
 
 export default function QualityPage() {
+  const jsonLd = [
+    webPageSchema({
+      url: PAGE_URL,
+      title: "质量控制 | IATF 16949 认证",
+      description: "IATF 16949 认证体系，100% 扭矩检测与 100% 外观检测，实验室支持扭矩、寿命、尺寸与环境验证。",
+      type: "WebPage",
+      breadcrumbId: `${PAGE_URL}#breadcrumb`,
+    }),
+    breadcrumbSchema(PAGE_URL, [
+      { name: "首页", url: "/" },
+      { name: "质量控制", url: "/quality-control/" },
+    ]),
+    faqSchema(PAGE_URL, QUALITY_FAQ.map(item => ({ question: item.question, answer: item.answer }))),
+  ].filter(Boolean);
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(qualityJsonLd) }} />
+      <JsonLd data={jsonLd} />
       <PageHero
         eyebrow="质量控制"
         title="每一件阻尼器,都有据可查"
@@ -136,6 +160,21 @@ export default function QualityPage() {
               {iatfNote.ctaLabel} →
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className={`${container} py-16 lg:py-20`}>
+        <h2 className="text-[28px] font-semibold tracking-tight sm:text-[34px]">质量常见问题</h2>
+        <div className="mt-6 divide-y divide-line-soft rounded-2xl border border-line bg-white">
+          {QUALITY_FAQ.map(item => (
+            <details key={item.question} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-body font-semibold text-ink">
+                {item.question}
+                <span className="shrink-0 text-brand-700 transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="px-5 pb-5 text-body leading-7 text-muted">{item.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
 

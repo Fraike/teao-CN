@@ -3,22 +3,28 @@ import Image from "next/image";
 import { Car, Bath, Monitor, Cog, ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 import { Reveal } from "@/components/ui/reveal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 import { container } from "./catalog";
 import { applicationCards } from "@/content/live-site/applications";
 
 const cardIcons = [Car, Bath, Monitor, Cog];
 
+const PAGE_URL = "https://www.chinateao.com/applications/";
 const applicationsJsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
+  "@id": `${PAGE_URL}#webpage`,
   name: "应用案例",
   description: "特澳阻尼器应用案例:汽车内外饰、家居、办公设备与工业设备。",
-  url: "https://www.chinateao.com/applications/",
+  url: PAGE_URL,
+  inLanguage: "zh-CN",
+  breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
   mainEntity: {
     "@type": "ItemList",
     itemListElement: applicationCards.map((card, i) => ({
       "@type": "ListItem", position: i + 1,
-      item: { "@type": "Thing", name: card.title, url: "https://www.chinateao.com" + card.href },
+      item: { "@type": "WebPage", name: card.title, url: "https://www.chinateao.com" + card.href },
     })),
   },
 };
@@ -26,7 +32,13 @@ const applicationsJsonLd = {
 export default function ApplicationsPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationsJsonLd) }} />
+      <JsonLd data={[
+        applicationsJsonLd,
+        breadcrumbSchema(PAGE_URL, [
+          { name: "首页", url: "/" },
+          { name: "应用案例", url: "/applications/" },
+        ]),
+      ]} />
       <PageHero
         eyebrow="应用案例"
         title="为每一种应用而设计"

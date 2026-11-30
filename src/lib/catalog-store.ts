@@ -23,6 +23,8 @@ export interface ProductContent {
   model: string;
   name: string;
   summary: string;
+  description: string;
+  features: string[];
   images: ProductImage[];
   characteristics: string[];
   torque: TorqueRange | null;
@@ -40,6 +42,10 @@ export interface ProductContent {
   dimensionDrawing: string | null;
   performanceCharts: { rotation: string | null; temperature: string | null } | null;
   variants: Variants | null;
+  tags: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  updatedAt: Date | null;
 }
 
 export interface CatalogProduct {
@@ -47,6 +53,8 @@ export interface CatalogProduct {
   title: string;
   model: string;
   image: string;
+  summary?: string;
+  applications?: string[];
   specifications: string[];
   torque?: TorqueRange | null;
   force?: TorqueRange | null;
@@ -65,6 +73,7 @@ export interface CatalogCategory {
   description: string;
   image: string;
   pages: CatalogPage[];
+  updatedAt?: Date | null;
 }
 
 export interface CategoryPublic {
@@ -99,6 +108,8 @@ export function rowToProductContent(row: ProductRow): ProductContent {
     model: row.model,
     name: row.name,
     summary: row.summary,
+    description: row.description ?? "",
+    features: parseJson<string[]>(row.features, []),
     images: parseJson<ProductImage[]>(row.images, []),
     characteristics: parseJson<string[]>(row.characteristics, []),
     torque: parseJson<TorqueRange | null>(row.torque, null),
@@ -116,6 +127,10 @@ export function rowToProductContent(row: ProductRow): ProductContent {
     dimensionDrawing: row.dimensionDrawing,
     performanceCharts: parseJson<{ rotation: string | null; temperature: string | null } | null>(row.performanceCharts, null),
     variants: parseJson<Variants | null>(row.variants, null),
+    tags: parseJson<string[]>(row.tags, []),
+    seoTitle: row.seoTitle,
+    seoDescription: row.seoDescription,
+    updatedAt: row.updatedAt,
   };
 }
 
@@ -126,6 +141,8 @@ function rowToCatalogProduct(row: ProductRow): CatalogProduct {
     title: row.listingTitle || row.name,
     model: row.model,
     image: row.image,
+    summary: row.summary,
+    applications: parseJson<string[]>(row.applications, []),
     specifications: specs.map(spec => `${spec.label}:${spec.value}`),
     torque: parseJson<TorqueRange | null>(row.torque, null),
     force: parseJson<TorqueRange | null>(row.force, null),
@@ -174,6 +191,7 @@ const publicData = cache(async () => {
     description: row.description,
     image: row.image,
     pages: buildCatalogPages(row, byCategory.get(row.slug) ?? []),
+    updatedAt: row.updatedAt,
   }));
 
   const productByPath = new Map<string, ProductContent>();

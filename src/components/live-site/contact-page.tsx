@@ -2,6 +2,8 @@ import Image from "next/image";
 import { Mail, MapPin, MessageCircle, Phone, Check } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHead } from "@/components/ui/section-head";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema, faqSchema, ORGANIZATION_ID } from "@/lib/seo/schema";
 import { contact, telHref } from "@/content/live-site/contact";
 import { container } from "./container";
 import ContactForm from "./contact-form";
@@ -46,53 +48,31 @@ const contactFaq = [
   },
 ];
 
+const PAGE_URL = "https://www.chinateao.com/contacts/";
 const contactJsonLd = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
+  "@id": PAGE_URL,
   name: "联系我们 | 特澳 TEAO",
-  url: "https://www.chinateao.com/contacts/",
-  mainEntity: {
-    "@type": "Organization",
-    name: "东莞市特澳电子科技有限公司",
-    alternateName: "特澳 TEAO",
-    url: "https://www.chinateao.com/",
-    email: contact.email,
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "CN",
-      addressRegion: "广东省",
-      addressLocality: "东莞市",
-      streetAddress: "黄江镇黄江北三街2号",
-    },
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        contactType: "sales",
-        name: contact.primaryName,
-        telephone: contact.primaryMobile,
-        email: contact.email,
-        areaServed: "CN",
-        availableLanguage: ["zh-CN"],
-      },
-    ],
-  },
-};
-
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: contactFaq.map(item => ({
-    "@type": "Question",
-    name: item.q,
-    acceptedAnswer: { "@type": "Answer", text: item.a },
-  })),
+  url: PAGE_URL,
+  inLanguage: "zh-CN",
+  breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+  mainEntity: { "@id": ORGANIZATION_ID },
 };
 
 export default function ContactPage() {
+  const jsonLd = [
+    contactJsonLd,
+    breadcrumbSchema(PAGE_URL, [
+      { name: "首页", url: "/" },
+      { name: "联系我们", url: "/contacts/" },
+    ]),
+    faqSchema(PAGE_URL, contactFaq.map(item => ({ question: item.q, answer: item.a }))),
+  ].filter(Boolean);
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <JsonLd data={jsonLd} />
 
       {/* Hero */}
       <section className="border-b border-line bg-surface-warm">

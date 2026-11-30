@@ -13,7 +13,8 @@ const sellingPoints = [
 ];
 
 export function AboutHero() {
-  const [isVisible, setIsVisible] = useState(false);
+  // 首屏默认可见：避免无 JS / AI 渲染快照看到 opacity-0 的 H1。
+  const [isVisible, setIsVisible] = useState(true);
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {

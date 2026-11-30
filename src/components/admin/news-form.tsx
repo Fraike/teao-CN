@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import RichTextEditor from "./rich-text-editor";
+import { SeoQualityPanel } from "./seo-quality-panel";
 
 export interface NewsFormValue {
   id?: number;
@@ -170,6 +171,16 @@ export default function NewsForm({ initial }: { initial?: NewsFormValue }) {
           <textarea id="seoDescription" rows={2} className="mt-1.5 w-full resize-y rounded-lg border border-line bg-white px-4 py-3 text-sm text-ink outline-none focus:border-brand-500" value={form.seoDescription} onChange={event => set("seoDescription", event.target.value)} />
           <label className="mt-4 block text-[13px] font-bold text-ink" htmlFor="keywords">关键词(逗号分隔)</label>
           <input id="keywords" className={`${field} mt-1.5`} value={form.keywords} onChange={event => set("keywords", event.target.value)} />
+          <SeoQualityPanel
+            title={form.title}
+            description={form.summary}
+            summary={form.summary}
+            content={form.content}
+            imageAlt={form.title}
+            seoTitle={form.seoTitle}
+            seoDescription={form.seoDescription}
+            keywords={form.keywords}
+          />
         </details>
       </div>
 

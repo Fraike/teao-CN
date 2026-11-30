@@ -1,25 +1,33 @@
 import { PageHero } from "@/components/ui/page-hero";
 import { Reveal } from "@/components/ui/reveal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema, faqSchema, webPageSchema } from "@/lib/seo/schema";
 import { container } from "./catalog";
 import InquiryCTA from "./inquiry-cta";
 import { faqGroups } from "@/content/live-site/faq";
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqGroups.flatMap(group =>
-    group.items.map(item => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
-  ),
-};
+const PAGE_URL = "https://www.chinateao.com/faq/";
+const FAQ_ITEMS = faqGroups.flatMap(group =>
+  group.items.map(item => ({ question: item.q, answer: item.a })),
+);
 
 export default function FaqPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <JsonLd data={[
+        webPageSchema({
+          url: PAGE_URL,
+          title: "常见问题 | 阻尼器定制与选型 FAQ",
+          description: "关于特澳阻尼器定制、扭矩选型、打样、交期、质量认证与询盘的常见问题解答。",
+          type: "WebPage",
+          breadcrumbId: `${PAGE_URL}#breadcrumb`,
+        }),
+        breadcrumbSchema(PAGE_URL, [
+          { name: "首页", url: "/" },
+          { name: "常见问题", url: "/faq/" },
+        ]),
+        faqSchema(PAGE_URL, FAQ_ITEMS),
+      ].filter(Boolean)} />
       <PageHero
         eyebrow="常见问题"
         title="阻尼器定制与选型,快速答疑"

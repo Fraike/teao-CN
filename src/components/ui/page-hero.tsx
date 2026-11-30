@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { container } from "@/components/live-site/container";
-import { Reveal } from "./reveal";
 
 interface Crumb {
   label: string;
@@ -43,19 +42,17 @@ export function PageHero({
           </nav>
         )}
 
-        <Reveal>
-          <span className={`inline-flex items-center gap-2 text-micro font-medium uppercase tracking-[0.14em] text-brand-700 before:block before:h-[2px] before:w-[22px] before:rounded before:bg-brand-500 before:content-[''] ${centered ? "justify-center" : ""}`}>
-            {eyebrow}
-          </span>
-          <h1 className="mt-3 text-[clamp(32px,4vw,50px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
-            {title}
-          </h1>
-          {description && (
-            <p className={`mt-4 max-w-[620px] text-body-lg leading-relaxed text-muted lg:text-body-lg ${centered ? "mx-auto" : ""}`}>
-              {description}
-            </p>
-          )}
-        </Reveal>
+        <span className={`inline-flex items-center gap-2 text-micro font-medium uppercase tracking-[0.14em] text-brand-700 before:block before:h-[2px] before:w-[22px] before:rounded before:bg-brand-500 before:content-[''] ${centered ? "justify-center" : ""}`}>
+          {eyebrow}
+        </span>
+        <h1 className="mt-3 text-[clamp(32px,4vw,50px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+          {title}
+        </h1>
+        {description && (
+          <p className={`mt-4 max-w-[620px] text-body-lg leading-relaxed text-muted lg:text-body-lg ${centered ? "mx-auto" : ""}`}>
+            {description}
+          </p>
+        )}
 
         {actions && <div className={`mt-7 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>{actions}</div>}
       </div>

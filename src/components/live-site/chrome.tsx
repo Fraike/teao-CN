@@ -49,7 +49,7 @@ export function LiveFooter() {
       <div><p className="text-xl font-semibold">东莞特澳</p><p className="mt-3 text-body leading-7 text-muted">阻尼器、缓冲器与锁扣机构<br />研发、生产与定制服务</p></div>
       <div><h2 className="mb-3 font-semibold">快速链接</h2><NavList items={liveNavigation.filter(item => item.path !== "/products/").map(({ label, path }) => ({ label, path }))} /></div>
       <div><h2 className="mb-3 font-semibold">产品</h2><NavList items={liveCategories} /></div>
-      <div className="space-y-3 text-body"><h2 className="text-body-lg font-semibold">联系我们</h2><p><a href={telHref(contact.primaryMobile)}>{contact.primaryName} {contact.primaryMobile}</a></p><p><a href={telHref(contact.primaryMobile)}>0769 8293 7929</a></p><p><a href={`mailto:${contact.email}`}>{contact.email}</a></p><p className="text-muted">广东省东莞市黄江镇黄江北街2号</p><a className="inline-block text-brand-700" href={liveHref("/contacts/")}>联系销售团队</a></div>
+      <div className="space-y-3 text-body"><h2 className="text-body-lg font-semibold">联系我们</h2><p><a href={telHref(contact.primaryMobile)}>{contact.primaryName} {contact.primaryMobile}</a></p><p><a href={telHref(contact.primaryMobile)}>0769 8293 7929</a></p><p><a href={`mailto:${contact.email}`}>{contact.email}</a></p><p className="text-muted">{contact.address}</p><a className="inline-block text-brand-700" href={liveHref("/contacts/")}>联系销售团队</a></div>
     </div>
     <div className="mx-auto mb-8 max-w-md px-5"><SearchForm /></div>
     <div className="border-t border-line px-5 py-5 text-center text-xs text-muted">© {new Date().getFullYear()} 东莞市特澳电子科技有限公司 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备13044030号-2</a></div>

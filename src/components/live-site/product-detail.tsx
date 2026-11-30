@@ -6,12 +6,25 @@ import { contact, telHref } from "@/content/live-site/contact";
 import { getForceBar, getTorqueBar } from "@/lib/product-display";
 import { enrichProduct } from "@/lib/product-enrichment";
 import {
-  buildProductFaq,
+  buildProductFaqWithOverrides,
+  buildProductKeyFacts,
+  buildProductKeyPoints,
+  buildProductOverview,
+  buildProductSelectionTips,
+} from "@/lib/ai-content";
+import {
   formatCycles,
   formatRange,
   getRelatedProducts,
   type ProductContent,
 } from "@/lib/product-content";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  productSchema,
+  webPageSchema,
+} from "@/lib/seo/schema";
 import type { CatalogCategory } from "@/lib/live-catalog";
 import ProductCard from "./product-card";
 import ProductGallery from "./product-gallery";
@@ -33,7 +46,11 @@ function SectionTitle({ index, title, description }: { index: string; title: str
 
 export default async function ProductDetail({ product, category }: { product: ProductContent; category: CatalogCategory }) {
   const related = (await getRelatedProducts(category.id, product.path, 4, product.model)).map(item => enrichProduct(category.id, item));
-  const faq = buildProductFaq(product);
+  const faq = buildProductFaqWithOverrides(product);
+  const overview = buildProductOverview(product, category);
+  const keyFacts = buildProductKeyFacts(product, category);
+  const keyPoints = buildProductKeyPoints(product);
+  const selectionTips = buildProductSelectionTips(product);
   const torqueBar = getTorqueBar(product.torque);
   const forceBar = getForceBar(product.force);
   const rangeBar = torqueBar ?? forceBar;
@@ -51,56 +68,30 @@ export default async function ProductDetail({ product, category }: { product: Pr
   const nextSection = () => String(++sectionIndex).padStart(2, "0");
 
   const canonical = LIVE_ORIGIN + encodeURI(product.path);
-  const additionalProperty = [
-    product.torque ? { "@type": "PropertyValue", name: "可调扭矩", value: formatRange(product.torque) } : null,
-    product.force ? { "@type": "PropertyValue", name: "操作力", value: formatRange(product.force) } : null,
-    product.hardTorque ? { "@type": "PropertyValue", name: "推荐扭矩", value: product.hardTorque } : null,
-    product.hardForce ? { "@type": "PropertyValue", name: "按压力", value: product.hardForce } : null,
-    product.durability?.cycles != null ? { "@type": "PropertyValue", name: "耐久性", value: formatCycles(product.durability.cycles) } : null,
-    product.bufferDirection ? { "@type": "PropertyValue", name: "阻尼方向", value: product.bufferDirection } : null,
-    product.assemblyMethod ? { "@type": "PropertyValue", name: "安装方式", value: product.assemblyMethod } : null,
-    ...product.materials.map(item => ({ "@type": "PropertyValue", name: item.part, value: item.material })),
+  const breadcrumbItems = [
+    { name: "首页", url: "/" },
+    { name: "产品", url: "/products/" },
+    { name: category.label, url: category.path },
+    { name: product.model },
+  ];
+  const jsonLd = [
+    productSchema(product, category, related),
+    webPageSchema({
+      url: canonical,
+      title: `${product.model} ${category.label}`,
+      description: overview,
+      dateModified: product.updatedAt?.toISOString(),
+      type: "ItemPage",
+      mainEntityId: `${canonical}#product`,
+      breadcrumbId: `${canonical}#breadcrumb`,
+    }),
+    breadcrumbSchema(canonical, breadcrumbItems),
+    faqSchema(canonical, faq),
   ].filter(Boolean);
-
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    sku: product.model,
-    description: product.summary,
-    image: product.images.map(image => LIVE_ORIGIN + image.url),
-    category: category.label,
-    brand: { "@type": "Brand", name: "特澳 TEAO" },
-    manufacturer: { "@type": "Organization", name: "东莞市特澳电子科技有限公司" },
-    additionalProperty,
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "首页", item: LIVE_ORIGIN + "/" },
-      { "@type": "ListItem", position: 2, name: "产品", item: LIVE_ORIGIN + "/products/" },
-      { "@type": "ListItem", position: 3, name: category.label, item: LIVE_ORIGIN + encodeURI(category.path) },
-      { "@type": "ListItem", position: 4, name: product.model, item: canonical },
-    ],
-  };
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faq.map(item => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <JsonLd data={jsonLd} />
 
       {/* Hero */}
       <section className="border-b border-line bg-gradient-to-b from-surface-warm via-white to-white">
@@ -198,6 +189,38 @@ export default async function ProductDetail({ product, category }: { product: Pr
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className={`${container} py-14`}>
+        <SectionTitle index={nextSection()} title="产品概述" description="从参数、材料与典型应用快速了解该型号。" />
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <div>
+            <p className="text-body-lg leading-8 text-ink-soft">{overview}</p>
+            {keyPoints.length > 0 && (
+              <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                {keyPoints.map(point => (
+                  <li key={point} className="flex items-start gap-2.5 rounded-xl border border-line bg-white px-4 py-3 text-body leading-relaxed text-ink-soft">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {product.updatedAt && (
+              <p className="mt-5 text-caption text-muted">
+                最后更新：<time dateTime={product.updatedAt.toISOString()}>{product.updatedAt.toISOString().slice(0, 10)}</time>
+              </p>
+            )}
+          </div>
+          <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line">
+            {keyFacts.map(item => (
+              <div key={item.label} className="bg-white px-5 py-3.5">
+                <dt className="text-micro font-semibold uppercase tracking-[0.12em] text-muted-light">{item.label}</dt>
+                <dd className="mt-1 text-body font-semibold text-ink">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -324,9 +347,21 @@ export default async function ProductDetail({ product, category }: { product: Pr
         </section>
       )}
 
+      <section className={`${container} py-14`}>
+        <SectionTitle index={nextSection()} title="选型与安装" description="打样前建议逐项确认，避免只按单一参数选型。" />
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {selectionTips.map((tip, index) => (
+            <li key={tip} className="flex gap-4 rounded-2xl border border-line bg-white p-5">
+              <span className="text-micro font-semibold tabular-nums text-brand-700">{String(index + 1).padStart(2, "0")}</span>
+              <span className="text-body leading-relaxed text-ink-soft">{tip}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="border-t border-line bg-white">
         <div className={`${container} py-14`}>
-          <SectionTitle index={nextSection()} title="选型常见问题" description="报价前常被问到的三个问题。" />
+          <SectionTitle index={nextSection()} title="选型常见问题" description="报价前常被问到的问题。" />
           <div className="divide-y divide-line-soft rounded-2xl border border-line bg-white">
             {faq.map((item, index) => (
               <details key={item.question} className="group">

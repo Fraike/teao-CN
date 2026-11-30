@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import MediaPicker from "./media-picker";
+import { SeoQualityPanel } from "./seo-quality-panel";
 import { slugFromModel } from "@/lib/product-admin";
 
 type Range = { min: number; max: number; unit: string } | null;
@@ -309,6 +310,16 @@ export default function ProductForm({ initial, isNew = false, categories }: Prop
           <div><label className={label}>SEO 标题</label><input className={field} value={form.seoTitle} onChange={event => set("seoTitle", event.target.value)} /></div>
           <div><label className={label}>SEO 描述</label><input className={field} value={form.seoDescription} onChange={event => set("seoDescription", event.target.value)} /></div>
         </div>
+        <SeoQualityPanel
+          title={form.name}
+          description={form.summary}
+          summary={form.summary}
+          content={form.description}
+          imageAlt={form.name}
+          seoTitle={form.seoTitle}
+          seoDescription={form.seoDescription}
+          keywords={form.tags.join(",")}
+        />
       </Section>
 
       <div className="sticky bottom-0 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 p-4 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur">

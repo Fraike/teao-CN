@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 import { Reveal } from "@/components/ui/reveal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 import { LIVE_ORIGIN } from "@/lib/live-site";
 import { formatRange } from "@/lib/product-content";
 import { getProductContentByModelMap, normalizeModel } from "@/lib/catalog-store";
@@ -19,25 +21,37 @@ export default async function ApplicationScenesPage({ eyebrow, title, descriptio
   canonicalPath: string;
 }) {
   const contents = await getProductContentByModelMap();
+  const pageUrl = LIVE_ORIGIN + canonicalPath;
   const scenesJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
+    "@id": `${pageUrl}#webpage`,
     name: title,
     description,
-    url: LIVE_ORIGIN + canonicalPath,
+    url: pageUrl,
+    inLanguage: "zh-CN",
+    breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
     mainEntity: {
       "@type": "ItemList",
       itemListElement: scenes.map((scene, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: scene.title,
-        url: LIVE_ORIGIN + canonicalPath + "#" + scene.id,
+        url: `${pageUrl}#${scene.id}`,
       })),
     },
   };
   return (
     <section className={`${container} py-16 lg:py-20`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scenesJsonLd) }} />
+      <JsonLd data={[
+        scenesJsonLd,
+        breadcrumbSchema(pageUrl, [
+          { name: "首页", url: "/" },
+          { name: "应用案例", url: "/applications/" },
+          { name: "汽车内外饰", url: "/applications/automotive-interior/" },
+          { name: title },
+        ]),
+      ]} />
       <PageHero
         eyebrow={eyebrow}
         title={title}

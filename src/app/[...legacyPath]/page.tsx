@@ -15,11 +15,11 @@ import NewsArticlePage from "@/components/live-site/news-article-page";
 import ConvertPage from "@/components/live-site/convert-page";
 import { getNewsSlug, legacyPathFromSegments, LIVE_ORIGIN, QUALITY_PATH, FAQ_PATH, APPLICATIONS_PATH, AUTOMOTIVE_INTERIOR_PATH, INTERIOR_PATH, EXTERIOR_PATH, HOME_LIFE_PATH, OFFICE_EQUIPMENT_PATH, INDUSTRIAL_APPLICATION_PATH, ABOUT_PATH, CONTACTS_PATH, NEWS_PATH, CONVERT_PATH } from "@/lib/live-site";
 import { getCatalog, resolveLegacyPath } from "@/lib/catalog-store";
-import { pageOpenGraph } from "@/lib/metadata";
+import { categoryMetadata, INDEXABLE_ROBOTS, newsMetadata, pageOpenGraph, productMetadata } from "@/lib/metadata";
 import { automotiveInteriorScenes, automotiveExteriorScenes, automotiveInteriorMap, automotiveExteriorMap, simpleApplications } from "@/content/live-site/applications";
 import { getNewsBySlug } from "@/lib/news-store";
 
-const indexable = { index: true, follow: true } as const;
+const indexable = INDEXABLE_ROBOTS;
 const canon = (p: string): Metadata["alternates"] => ({ canonical: LIVE_ORIGIN + p });
 
 const QUALITY_META: Metadata = {
@@ -165,19 +165,7 @@ const CONVERT_META: Metadata = {
 async function newsArticleMeta(slug: string): Promise<Metadata> {
   const article = await getNewsBySlug(slug);
   if (!article) notFound();
-  return {
-    title: { absolute: `${article.title} | 特澳 TEAO` },
-    description: article.summary,
-    alternates: canon(`/news/${article.slug}.html`),
-    robots: indexable,
-    openGraph: pageOpenGraph({
-      title: article.title,
-      description: article.summary,
-      path: `/news/${article.slug}.html`,
-      type: "article",
-      image: { url: article.cover, alt: article.title },
-    }),
-  };
+  return newsMetadata(article);
 }
 
 type Props = { params: Promise<{ legacyPath: string[] }> };
@@ -209,33 +197,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (resolved.kind === "product") {
     const { content, category } = resolved;
-    const path = content.path;
-    const productDescription = `${content.model} ${category.label}:${content.summary}。查看技术规格、材料、尺寸图、性能曲线与应用场景。`;
-    return {
-      title: { absolute: `${content.model} ${category.label} | 特澳 TEAO` },
-      description: productDescription,
-      alternates: { canonical: LIVE_ORIGIN + encodeURI(path) },
-      robots: indexable,
-      openGraph: {
-        title: `${content.model} ${category.label}`,
-        description: productDescription,
-        images: content.images.slice(0, 1).map(image => ({ url: image.url })),
-      },
-    };
+    return productMetadata(content, category);
   }
 
-  const categoryDescription = resolved.category.description.slice(0, 76);
-  return {
-    title: { absolute: `${resolved.category.label}产品与选型${resolved.page.number > 1 ? ` - 第 ${resolved.page.number} 页` : ""} | 特澳 TEAO` },
-    description: categoryDescription,
-    alternates: { canonical: LIVE_ORIGIN + encodeURI(resolved.page.path) },
-    robots: indexable,
-    openGraph: pageOpenGraph({
-      title: `${resolved.category.label}产品与选型`,
-      description: categoryDescription,
-      path: resolved.page.path,
-    }),
-  };
+  return categoryMetadata(resolved.category, resolved.page.path);
 }
 
 export default async function LegacyPage({ params }: Props) {

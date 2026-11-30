@@ -27,6 +27,10 @@ export default function ProductCard({ product }: { product: EnrichedProduct }) {
           </h3>
         </Link>
 
+        {product.applications?.length ? (
+          <p className="mt-1 line-clamp-1 text-[11px] text-muted">{product.applications.slice(0, 3).join(" · ")}</p>
+        ) : null}
+
         <div className="mt-2 lg:mt-3">
           <RangeBlock product={product} />
         </div>

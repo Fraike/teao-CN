@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { liveHref, LIVE_ORIGIN } from "@/lib/live-site";
+import { getCategoryGuide } from "@/content/ai/category-guides";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
+import { formatRange } from "@/lib/product-content";
 import type { CatalogCategory, CatalogPage, CatalogProduct } from "@/lib/live-catalog";
 import { enrichProduct } from "@/lib/product-enrichment";
 import { compareModel } from "@/lib/product-sort";
@@ -52,38 +56,104 @@ export function CategoryPage({ category, page, categories }: { category: Catalog
     .reduce((sum, item) => sum + item.products.length, 0);
   const enriched = sorted.slice(offset, offset + page.products.length);
   const totalCount = category.pages.reduce((sum, item) => sum + item.products.length, 0);
+  const guide = getCategoryGuide(category.id);
+  const pageUrl = LIVE_ORIGIN + encodeURI(page.path);
+  const breadcrumbItems = [
+    { name: "首页", url: "/" },
+    { name: "产品", url: "/products/" },
+    { name: category.label, url: category.pages[0].path },
+  ];
+  const comparison = sorted.slice(0, 8);
   const listingJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${category.label}产品`,
-    description: category.description,
-    url: LIVE_ORIGIN + encodeURI(page.path),
+    "@id": `${pageUrl}#webpage`,
+    name: `${category.label}产品与选型`,
+    description: guide.intro,
+    url: pageUrl,
+    inLanguage: "zh-CN",
+    dateModified: category.updatedAt?.toISOString(),
+    breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
     mainEntity: {
       "@type": "ItemList",
       itemListElement: enriched.map((product, index) => ({
         "@type": "ListItem",
         position: offset + index + 1,
-        item: { "@type": "Product", name: product.model, description: product.title, url: LIVE_ORIGIN + encodeURI(product.path) },
+        item: {
+          "@type": "Product",
+          name: product.model,
+          description: product.summary ?? product.title,
+          url: LIVE_ORIGIN + encodeURI(product.path),
+        },
       })),
     },
   };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "首页", item: LIVE_ORIGIN + "/" },
-      { "@type": "ListItem", position: 2, name: "产品", item: LIVE_ORIGIN + "/products/" },
-      { "@type": "ListItem", position: 3, name: category.label, item: LIVE_ORIGIN + encodeURI(category.pages[0].path) },
-    ],
-  };
+  const faqJsonLd = faqSchema(
+    pageUrl,
+    guide.faq.map(item => ({ question: item.question, answer: item.answer })),
+  );
+  const jsonLd = [
+    listingJsonLd,
+    breadcrumbSchema(pageUrl, breadcrumbItems),
+    faqJsonLd,
+  ].filter(Boolean);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <JsonLd data={jsonLd} />
       <ListingHero title={category.label} description={category.description} crumb={category.label} />
       <ListingTabs active={category.path} categories={categories} />
+      <section className={`${container} py-10 lg:py-12`}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div>
+            <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">这类阻尼器怎么选</h2>
+            <p className="mt-4 text-body leading-8 text-ink-soft">{guide.intro}</p>
+          </div>
+          <div className="rounded-2xl border border-line bg-white p-5">
+            <h3 className="text-caption font-semibold uppercase tracking-[0.12em] text-brand-700">选型确认清单</h3>
+            <ul className="mt-4 space-y-3">
+              {guide.selection.map(item => (
+                <li key={item} className="flex items-start gap-2.5 text-body leading-relaxed text-ink-soft">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {comparison.length > 1 && (
+          <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-white">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <caption className="border-b border-line px-5 py-4 text-left text-caption font-semibold text-ink">
+                代表型号对比（按型号排序，前 {comparison.length} 款）
+              </caption>
+              <thead className="border-b border-brand-500/20 bg-brand-50 text-brand-700">
+                <tr>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">型号</th>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">扭矩 / 操作力</th>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">典型应用</th>
+                  <th scope="col" className="px-5 py-3 text-micro font-semibold uppercase tracking-[0.1em]">规格摘要</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map(product => (
+                  <tr key={product.path} className="border-t border-line-soft">
+                    <th scope="row" className="px-5 py-3 text-left font-semibold">
+                      <Link href={product.path} className="text-brand-700 hover:underline">{product.model}</Link>
+                    </th>
+                    <td className="px-5 py-3 text-ink-soft">
+                      {product.torque ? formatRange(product.torque) : product.force ? formatRange(product.force) : "可定制"}
+                    </td>
+                    <td className="px-5 py-3 text-muted">{product.applications?.slice(0, 3).join("、") || "按应用评估"}</td>
+                    <td className="px-5 py-3 text-muted">{product.specifications.slice(0, 2).join(" / ") || "见详情"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <section id="products" className={`${container} scroll-mt-24 pb-12 pt-8`}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -102,6 +172,23 @@ export function CategoryPage({ category, page, categories }: { category: Catalog
           totalPages={category.pages.length}
           hrefFor={(number) => category.pages[number - 1].path}
         />
+      </section>
+
+      <section className="border-t border-line bg-white">
+        <div className={`${container} py-12`}>
+          <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">{category.label}常见问题</h2>
+          <div className="mt-5 divide-y divide-line-soft rounded-2xl border border-line bg-white">
+            {guide.faq.map(item => (
+              <details key={item.question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-body font-semibold text-ink">
+                  {item.question}
+                  <span className="shrink-0 text-brand-700 transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="px-5 pb-5 text-body leading-7 text-muted">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
       <InquiryCTA />
     </>

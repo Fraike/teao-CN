@@ -18,7 +18,7 @@ export default function ProductGallery({ images, altBase }: { images: ProductIma
         <Image
           key={current.url}
           src={current.url}
-          alt={`${altBase} 产品图 ${safeIndex + 1}`}
+          alt={current.alt ?? `${altBase} 产品图 ${safeIndex + 1}`}
           fill
           sizes="(max-width: 1024px) 90vw, 460px"
           className="object-contain p-4 scale-[1.18] lg:p-6"
@@ -39,7 +39,7 @@ export default function ProductGallery({ images, altBase }: { images: ProductIma
                 safeIndex === index ? "border-brand-500 shadow-[0_6px_16px_rgba(232,120,26,0.16)]" : "border-line opacity-80 hover:border-brand-500 hover:opacity-100"
               }`}
             >
-              <Image src={image.url} alt="" fill sizes="96px" className="object-contain p-1.5" draggable={false} />
+              <Image src={image.url} alt={image.alt ?? `${altBase} 产品图 ${index + 1}`} fill sizes="96px" className="object-contain p-1.5" draggable={false} />
             </button>
           ))}
         </div>

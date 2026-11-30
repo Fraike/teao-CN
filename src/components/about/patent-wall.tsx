@@ -87,6 +87,39 @@ export function PatentWall() {
           ))}
         </div>
 
+        <details className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <summary className="cursor-pointer text-sm font-bold text-white/80">
+            查看专利清单（文字版）
+          </summary>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-[11px] text-white/65">
+              <thead className="border-b border-white/10 text-white/80">
+                <tr>
+                  <th scope="col" className="px-3 py-2 font-semibold">专利名称</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">类型</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">专利号</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">授权日</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">关联型号</th>
+                </tr>
+              </thead>
+              <tbody>
+                {patents.map(patent => (
+                  <tr key={patent.id} className="border-b border-white/5 last:border-0">
+                    <th scope="row" className="px-3 py-2 text-left font-medium text-white/85">{patent.title}</th>
+                    <td className="px-3 py-2">{patent.type}</td>
+                    <td className="px-3 py-2 tabular-nums">{patent.patentNo}</td>
+                    <td className="px-3 py-2 tabular-nums">{patent.grantDate}</td>
+                    <td className="px-3 py-2">{patent.models.join("、")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-white/40">
+            以上信息来自证书原件；具体权利范围以国家知识产权局登记为准。
+          </p>
+        </details>
+
         <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
           {summaries.map(({ icon: Icon, value, label, detail }) => (
             <div key={value} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">

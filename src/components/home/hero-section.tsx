@@ -54,27 +54,15 @@ export async function HeroSection() {
 
           {/* Headline */}
           <h1 className="mt-5 font-sans text-[clamp(1.75rem,3.4vw,3.75rem)] font-medium leading-[1.2] tracking-[-0.02em] text-ink">
-            <Reveal delay={1} className="inline-block">
-              多领域{" "}
-            </Reveal>
-            <Reveal delay={2} className="inline-block">
-              <em className="not-italic font-semibold text-brand-700">阻尼器</em>
-            </Reveal>
-            <Reveal delay={3} className="inline-block">
-              与锁扣
-            </Reveal>
+            多领域 <em className="not-italic font-semibold text-brand-700">阻尼器</em>与锁扣
             <br />
-            <Reveal delay={4} className="inline-block">
-              <span className="font-semibold">定制源头厂家</span>
-            </Reveal>
+            <span className="font-semibold">定制源头厂家</span>
           </h1>
 
           {/* Description */}
-          <Reveal delay={2}>
-            <p className="mt-5 max-w-[34rem] text-body leading-[1.8] text-muted">
-              扭矩、方向与安装结构按图定制,从打样到量产一体化交付。
-            </p>
-          </Reveal>
+          <p className="mt-5 max-w-[34rem] text-body leading-[1.8] text-muted">
+            扭矩、方向与安装结构按图定制，从打样到量产一体化交付。
+          </p>
 
           {/* CTA buttons */}
           <Reveal delay={4}>

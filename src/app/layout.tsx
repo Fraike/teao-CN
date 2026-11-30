@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import SiteFrame from "@/components/layout/site-frame";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getNavCategories } from "@/lib/catalog-store";
+import { INDEXABLE_ROBOTS } from "@/lib/metadata";
+import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.chinateao.com"),
+  robots: INDEXABLE_ROBOTS,
   verification: {
     other: {
       "baidu-site-verification": "codeva-qhCdblA3mK",
@@ -57,6 +61,7 @@ export default async function RootLayout({
   return (
     <html lang="zh-CN">
       <body className="flex min-h-screen flex-col bg-surface text-ink">
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <SiteFrame categories={categories}>{children}</SiteFrame>
       </body>
     </html>
