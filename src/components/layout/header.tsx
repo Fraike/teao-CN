@@ -55,7 +55,7 @@ export default function Header({ categories }: { categories: CategoryPublic[] })
           </Link>
 
           {/* Desktop navigation */}
-          <div className="hidden items-center gap-6 text-body-lg font-semibold text-ink-soft lg:flex">
+          <div className="hidden items-center gap-6 text-body-lg font-semibold text-ink-soft xl:flex">
             {navItems.map((item) =>
               item.mega ? (
                 <div key={item.label} className="group flex min-h-[73px] items-center">
@@ -129,7 +129,7 @@ export default function Header({ categories }: { categories: CategoryPublic[] })
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="ml-1 p-1.5 text-ink-soft lg:hidden"
+              className="ml-1 p-1.5 text-ink-soft xl:hidden"
               aria-label="切换菜单"
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}

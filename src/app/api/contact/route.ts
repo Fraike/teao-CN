@@ -2,6 +2,7 @@ import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { saveInquiry, type InquiryInput } from "@/lib/inquiry-store";
+import { buildInquiryMessage, INQUIRY_SOURCE_LABEL } from "@/lib/inquiry-message";
 
 export const runtime = "nodejs";
 
@@ -29,22 +30,11 @@ async function notifyInquiry(inquiry: InquiryInput) {
   const webhook = process.env.CONTACT_WEBHOOK_URL;
   if (!webhook) return;
 
-  const content = [
-    "【特澳官网新询盘】",
-    `姓名：${inquiry.name}`,
-    `公司：${inquiry.company || "—"}`,
-    `电话：${inquiry.phone}`,
-    `邮箱：${inquiry.email || "—"}`,
-    `产品：${inquiry.productInterest || "—"}`,
-    `年用量：${inquiry.annualVolume || "—"}`,
-    `需求：${inquiry.message}`,
-    `时间：${inquiry.submittedAt}`,
-    "后台：https://www.chinateao.com/admin/inquiries",
-  ].join("\n");
-
-  const payload = process.env.CONTACT_WEBHOOK_TYPE === "wecom"
+  const content = buildInquiryMessage(inquiry);
+  const isWecom = process.env.CONTACT_WEBHOOK_TYPE === "wecom";
+  const payload = isWecom
     ? { msgtype: "text", text: { content } }
-    : inquiry;
+    : { ...inquiry, source: INQUIRY_SOURCE_LABEL };
 
   try {
     const response = await fetch(webhook, {
@@ -53,7 +43,16 @@ async function notifyInquiry(inquiry: InquiryInput) {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) console.warn("[inquiry-webhook] failed", response.status);
+    if (!response.ok) {
+      console.warn("[inquiry-webhook] failed", response.status);
+      return;
+    }
+    if (isWecom) {
+      const result = await response.json().catch(() => null) as { errcode?: number; errmsg?: string } | null;
+      if (result && typeof result.errcode === "number" && result.errcode !== 0) {
+        console.warn("[inquiry-webhook] wecom error", result.errcode, result.errmsg ?? "");
+      }
+    }
   } catch (error) {
     console.warn("[inquiry-webhook] request failed", error instanceof Error ? error.message : error);
   }

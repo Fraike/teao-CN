@@ -62,3 +62,6 @@ __pycache__/
 /chinateao-export/
 # raw patent certificate scans (large, local only; display assets live in public/images/patents)
 /特澳专利/
+# local agent notes / raw AI-generated source images (large, not for repo)
+/.workbuddy/
+/generated-images/

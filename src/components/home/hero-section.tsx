@@ -1,9 +1,11 @@
-import { Reveal } from "@/components/ui/reveal";
-import { Button } from "@/components/ui/button";
-import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/ui/reveal";
+import { Button } from "@/components/ui/button";
+import { ArrowUpRight, Check } from "lucide-react";
 import { getPublicCategories } from "@/lib/catalog-store";
+import { applicationCarouselSlides } from "@/content/home/application-carousel";
+import { ApplicationCarousel } from "./application-carousel";
 
 const proofPoints = [
   "200+ 家客户",
@@ -11,11 +13,18 @@ const proofPoints = [
   "PPAP 文件支持",
 ];
 
+const categoryTaglines: Record<string, string> = {
+  "gear-damper": "旋转阻尼",
+  "axial-damper": "轴向缓冲",
+  latch: "锁止释放",
+};
+
 export async function HeroSection() {
   const categories = await getPublicCategories();
-  const heroProducts = ["gear-damper", "axial-damper", "latch"]
+  const featuredCategories = ["gear-damper", "axial-damper", "latch"]
     .map(id => categories.find(category => category.slug === id))
     .filter((category): category is NonNullable<typeof category> => Boolean(category));
+
   return (
     <section className="relative overflow-hidden bg-surface-warm">
       {/* Background overlays */}
@@ -41,7 +50,7 @@ export async function HeroSection() {
         />
       </div>
 
-      <div className="home-shell relative z-[2] grid items-center gap-10 py-[clamp(2.5rem,4.6vw,5.5rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-[clamp(2rem,4vw,5rem)]">
+      <div className="home-shell relative z-[2] grid items-center gap-10 py-[clamp(2.5rem,4.6vw,5.5rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-[clamp(1rem,2.5vw,2.5rem)]">
         {/* ── Left content ── */}
         <div className="min-w-0">
           {/* Eyebrow */}
@@ -53,8 +62,11 @@ export async function HeroSection() {
           </Reveal>
 
           {/* Headline */}
-          <h1 className="mt-5 font-sans text-[clamp(1.75rem,3.4vw,3.75rem)] font-medium leading-[1.2] tracking-[-0.02em] text-ink">
-            多领域 <em className="not-italic font-semibold text-brand-700">阻尼器</em>与锁扣
+          <h1 className="mt-5 font-sans text-[clamp(1.75rem,3.05vw,3.4rem)] font-medium leading-[1.2] tracking-[-0.02em] text-ink">
+            多领域{" "}
+            <span className="whitespace-nowrap">
+              <em className="not-italic font-semibold text-brand-700">阻尼器</em>与锁扣
+            </span>
             <br />
             <span className="font-semibold">定制源头厂家</span>
           </h1>
@@ -89,34 +101,51 @@ export async function HeroSection() {
           </Reveal>
         </div>
 
-        {/* ── Right panel: product collage ── */}
-        <aside className="relative min-w-0" aria-label="主要产品">
+        {/* ── Right panel: automotive application carousel ── */}
+        <aside className="relative min-w-0 w-full max-w-[640px] lg:justify-self-end" aria-label="汽车应用位置与产品分类">
           <div className="pointer-events-none absolute -inset-6 rounded-[40px] bg-[radial-gradient(ellipse_at_55%_35%,rgba(232,120,26,0.12),transparent_62%)]" />
-          <div className="relative grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 lg:gap-4">
-            {heroProducts.map((category, index) => (
+          <div className="relative grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-stretch">
+            <ApplicationCarousel slides={applicationCarouselSlides} />
+            <div className="flex flex-col rounded-2xl border border-line/60 bg-white/55 p-3 sm:h-full">
+              <p className="hidden px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-light sm:block">
+                产品分类
+              </p>
+              <div className="mt-1.5 grid flex-1 grid-cols-3 gap-1 sm:grid-cols-1 sm:divide-y sm:divide-line-soft">
+                {featuredCategories.map(category => (
+                  <Link
+                    key={category.slug}
+                    href={category.path}
+                    className="group relative flex min-h-0 flex-col items-center justify-center gap-1 px-1 py-2 text-center transition-colors hover:bg-brand-50/40 sm:flex-1 sm:flex-row sm:gap-3 sm:px-2 sm:py-2.5 sm:text-left"
+                  >
+                    <span className="relative h-11 w-11 shrink-0 sm:h-14 sm:w-14">
+                      <Image
+                        src={category.image}
+                        alt={`${category.name}产品分类`}
+                        fill
+                        sizes="56px"
+                        className="object-contain"
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11px] font-semibold leading-tight text-ink group-hover:text-brand-700 sm:text-[13px]">
+                        {category.name}
+                      </span>
+                      <span className="mt-1 hidden text-[10px] leading-4 text-muted sm:block">
+                        {categoryTaglines[category.slug] ?? "按应用选型"}
+                      </span>
+                    </span>
+                    <ArrowUpRight size={12} className="absolute right-2 top-2 hidden shrink-0 text-brand-700 sm:block" />
+                  </Link>
+                ))}
+              </div>
               <Link
-                key={category.slug}
-                href={category.path}
-                aria-label={`查看${category.name}`}
-                className={`group relative overflow-hidden rounded-2xl border border-line shadow-[0_10px_30px_rgba(30,30,32,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/30 hover:shadow-[0_18px_42px_rgba(232,120,26,0.12)] ${
-                  index === 0
-                    ? "col-span-2 h-[clamp(8.5rem,36vw,12rem)] sm:col-span-1 sm:h-44 lg:col-span-2 lg:h-[clamp(11rem,min(14vw,30svh),19rem)] bg-[linear-gradient(135deg,#FFF7EF_0%,#FFFFFF_62%)]"
-                    : "h-[clamp(6.5rem,28vw,10rem)] bg-white sm:h-44 lg:h-[clamp(9rem,min(11vw,22svh),15rem)]"
-                }`}
+                href="/products/"
+                className="mt-auto hidden items-center justify-between border-t border-line-soft px-1 pt-3 text-[11px] font-semibold text-brand-700 hover:underline sm:flex"
               >
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  preload={index === 0}
-                  sizes={index === 0 ? "(min-width: 1024px) 45vw, (min-width: 640px) 31vw, 92vw" : "(min-width: 1024px) 22vw, (min-width: 640px) 31vw, 45vw"}
-                  className="object-contain px-3 pt-2 pb-8 sm:px-5 lg:px-8 lg:pt-5 lg:pb-10 transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute bottom-2 left-2 rounded-full sm:bottom-3 sm:left-3 bg-white/95 px-3 py-1 text-micro font-semibold text-ink shadow-sm">
-                  {category.name}
-                </span>
+                查看全部产品
+                <ArrowUpRight size={13} />
               </Link>
-            ))}
+            </div>
           </div>
         </aside>
       </div>
